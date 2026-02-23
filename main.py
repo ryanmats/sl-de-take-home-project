@@ -12,17 +12,27 @@ if not POSTGRES_URL:
 
 engine = create_engine(POSTGRES_URL)
 
+
 # Step 1: Extract
+
+
 print("\n" + "="*70)
 print("Step 1: EXTRACT - Fetching data from NYC Open Data API")
 print("="*70)
 subprocess.run(["python", "extract/fetch_collisions.py"], check=True)
+print("HELLO WORLD")
+
+
+
+
 
 # Step 2: Load
 print("\n" + "="*70)
 print("Step 2: LOAD - Loading raw data into PostgreSQL")
 print("="*70)
 subprocess.run(["python", "load/load_to_postgres.py"], check=True)
+
+
 
 # Step 3: Transform
 print("\n" + "="*70)
@@ -47,3 +57,4 @@ print("\nNext steps:")
 print("  • Run: jupyter notebook analyze_collisions.ipynb")
 print("  • Or query tables directly from PostgreSQL")
 print("="*70 + "\n")
+
