@@ -1,3 +1,21 @@
+## Ryan's Project Notes
+
+- Overall I enjoyed working on this project - there were some interesting challenges with setting up the ELT pipeline, data cleaning, creating staging tables, creating reporting tables, and doing data analysis. I probably spent around 10-15 hours total on this project. Someone could honestly extend this project for another few weeks if they wanted to - there is a lot of interesting data to explore and different ways you can deepen your analysis.
+- My project setup is pretty much the same as the starter project. Just make sure to edit .env to change the POSTGRES_URL to your own URL.
+- My SQL table structure uses source, staging, and reporting tables. The final layer is the iPython Notebook, which uses the reporting tables to create data visualizations using Python tools like seaborn and matplotlib.
+- In the Data Transformation stage, I create several staging tables for stg_collisions, stg_persons, and stg_vehicles, where I clean and standardize the source data into useful staging tables. This makes it easier for use to separate data ingestion, data cleaning, and data analysis.
+- If I had more time, I would want to do a bit more to standardize field casing (e.g. using UPPER for all text-based fields). I would also want to check for duplicates using the unique ID fields for each of the tables. I did not get around to these because I was running low on time and based on what I saw in the dataset, it didn't make a huge difference for analysis purposes.
+- I also set up several stg_demographics tables where I hardcoded some NYC population-level demographic data (e.g. what percent male is the city) so that I could use this in the reporting table stage for comparison purposes. In the future we may want to adjust this to pull from an API from a reputable source.
+- Transform_collisions.sql is where I create all of the reporting tables for analysis.
+- The iPython notebook is where I use the reporting tables to create data visualizations using Python tools like seaborn and matplotlib.
+- Please make sure to read the Key Takeaways & Further Analysis sections below each data visualization. These give some great context about the data and its limitations!
+- I have included the data visualization images in the analyze folder as well, in case the iPython notebook has issues for whatever reason.
+- The iPython notebook data visualization code was heavily AI-assisted. I found that AI was very good at creating good data visualizations once I had my reporting tables ready and added some additional prompt information with my preferences.
+- Throughout all of my code I tried to use good style and include helpful comments.
+- Please reach out to me at rmatsumoto1994@gmail.com if you have any questions or if there are issues getting everything to run properly!
+- Thanks!
+
+
 # SL/VF Data Engineer Technical Take Home
 
 > Build is a mini ELT pipeline that extracts recent NYC traffic collision data, loads it into a database, transforms it into an analytical tables, and display the information in a meaningful way. 

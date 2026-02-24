@@ -9,8 +9,8 @@ load_dotenv()
 POSTGRES_URL = os.getenv("POSTGRES_URL")
 if not POSTGRES_URL:
     raise RuntimeError("POSTGRES_URL not set in .env")
-
 engine = create_engine(POSTGRES_URL)
+
 
 # Step 1: Extract
 print("\n" + "="*70)
@@ -29,16 +29,36 @@ print("\n" + "="*70)
 print("Step 3: TRANSFORM - Creating analytical tables")
 print("="*70)
 
-# Run collision transformations
-print("\nRunning collision transformations...")
+# Run Staging Tables
+print("\nRunning staging tables...")
+with open("transform/stg_collisions.sql") as f:
+    sql = f.read()
+with engine.begin() as conn:
+    conn.execute(text(sql))
+    print("stg_collisions table created!")
+with open("transform/stg_vehicles.sql") as f:
+    sql = f.read()
+with engine.begin() as conn:
+    conn.execute(text(sql))
+    print("stg_vehicles table created!")
+with open("transform/stg_persons.sql") as f:
+    sql = f.read()
+with engine.begin() as conn:
+    conn.execute(text(sql))
+    print("stg_persons table created!")
+with open("transform/stg_demographics.sql") as f:
+    sql = f.read()
+with engine.begin() as conn:
+    conn.execute(text(sql))
+    print("stg_demographics_age table created!")
+
+# Create Reporting Tables (Transform Collisions)
+print("\nCreating reporting tables...")
 with open("transform/transform_collisions.sql") as f:
     sql = f.read()
 with engine.begin() as conn:
     conn.execute(text(sql))
-print("Collision tables created")
-
-
-
+print("Reporting tables created")
 
 print("\n" + "="*70)
 print("ELT PIPELINE COMPLETED SUCCESSFULLY!")
@@ -47,3 +67,4 @@ print("\nNext steps:")
 print("  • Run: jupyter notebook analyze_collisions.ipynb")
 print("  • Or query tables directly from PostgreSQL")
 print("="*70 + "\n")
+

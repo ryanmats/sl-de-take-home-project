@@ -15,8 +15,8 @@ def load_table(df, table_name):
     """Load a dataframe into PostgreSQL, replacing if exists"""
     print(f"Loading {len(df)} rows into {table_name}...")
     with engine.begin() as conn:
-        pass
-    print(f"✅ {table_name} loaded successfully")
+        df.to_sql(table_name, con=engine, if_exists="replace", index=False)
+        print(f"✅ {table_name} loaded successfully")
 
 if __name__ == "__main__":
     # Load crashes
