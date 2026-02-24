@@ -74,7 +74,7 @@ SELECT
     stg_persons.person_sex as person_sex,
     COUNT(DISTINCT stg_persons.person_id) as num_persons,
     ROUND((COUNT(DISTINCT stg_persons.person_id) * 100.0) / SUM(COUNT(DISTINCT stg_persons.person_id)) OVER(), 2) AS percentage_of_total,
-    stg_demographics_sex.percentage
+    stg_demographics_sex.percentage as percentage_of_population
 FROM stg_persons
 LEFT JOIN stg_demographics_sex ON stg_persons.person_sex = stg_demographics_sex.sex
 WHERE stg_persons.person_sex IN ('M', 'F')
@@ -87,7 +87,7 @@ SELECT
     stg_persons.person_age_bracket,
     COUNT(DISTINCT stg_persons.person_id) as num_persons,
     ROUND((COUNT(DISTINCT stg_persons.person_id) * 100.0) / SUM(COUNT(DISTINCT stg_persons.person_id)) OVER(), 2) AS percentage_of_total,
-    stg_demographics_age_bracket.percentage
+    stg_demographics_age_bracket.percentage as percentage_of_population
 FROM stg_persons
 LEFT JOIN stg_demographics_age_bracket ON stg_persons.person_age_bracket = stg_demographics_age_bracket.age_bracket
 WHERE person_age_bracket != 'Unknown'
@@ -185,8 +185,30 @@ ORDER BY fatality_rate_per_occupant DESC;
 --    Does safety equipemnt make a difference?
 -- ----------------------------------------------------------------------------
 
+-- Does wearing a lap belt and/or harness reduce injury/fatality rates for people in sedans?
+DROP TABLE IF EXISTS reporting_safety_equipment_sedans;
+CREATE TABLE reporting_safety_equipment_sedans AS
+SELECT
+    CASE
+        WHEN p.safety_equipment LIKE '%Lap Belt%' OR p.safety_equipment LIKE '%Harness%' THEN 'Lap Belt and/or Harness'
+        ELSE 'Lap Belt/Harness Status Unknown'
+    END AS lap_belt_harness_status,
+    COUNT(*) as total_involved,
+    SUM(CASE WHEN p.person_injury='Injured' THEN 1 ELSE 0 END) as total_injured,
+    SUM(CASE WHEN p.person_injury='Killed' THEN 1 ELSE 0 END) as total_killed,
+    ROUND(100.0 * SUM(CASE WHEN p.person_injury='Injured' THEN 1 ELSE 0 END) / COUNT(*), 2) AS injury_rate_pct,
+    ROUND(100.0 * SUM(CASE WHEN p.person_injury='Killed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS killed_rate_pct
+FROM stg_persons p
+LEFT JOIN stg_vehicles v on CAST(p.vehicle_id AS INTEGER) = v.unique_id
+WHERE p.person_type='Occupant' and v.vehicle_type='Sedan'
+GROUP BY lap_belt_harness_status;
 
 -- Do collisions with injuries/deaths have more unknown values for safety equipment? Only look at sedans here.
+-- I wanted to look at this because there are a HUGE number of datapoints that have NULL or blank values for 
+-- safety equipment.
+-- I believe there may be a selection bias effect at play here: more severe collisions that
+-- result in injuries/fatalities may result in more detailed notes about the accident including safety equipment.
+-- This may result in data suggesting (incorrectly) that safety equipment is not effective.
 DROP TABLE IF EXISTS reporting_safety_equipment_reporting_status_by_collision_severity;
 CREATE TABLE reporting_safety_equipment_reporting_status_by_collision_severity AS
 SELECT
@@ -207,25 +229,6 @@ LEFT JOIN stg_collisions c on p.collision_id = c.collision_id
 LEFT JOIN stg_vehicles v on CAST(p.vehicle_id AS INTEGER) = v.unique_id
 WHERE p.person_type='Occupant' and v.vehicle_type='Sedan'
 GROUP BY collision_severity;
-
-
--- Does wearing a lap belt and/or harness reduce injury/fatality rates for people in sedans?
-DROP TABLE IF EXISTS reporting_safety_equipment_sedans;
-CREATE TABLE reporting_safety_equipment_sedans AS
-SELECT
-    CASE
-        WHEN p.safety_equipment LIKE '%Lap Belt%' OR p.safety_equipment LIKE '%Harness%' THEN 'Lap Belt and/or Harness'
-        ELSE 'Lap Belt/Harness Status Unknown'
-    END AS lap_belt_harness_status,
-    COUNT(*) as total_involved,
-    SUM(CASE WHEN p.person_injury='Injured' THEN 1 ELSE 0 END) as total_injured,
-    SUM(CASE WHEN p.person_injury='Killed' THEN 1 ELSE 0 END) as total_killed,
-    ROUND(100.0 * SUM(CASE WHEN p.person_injury='Injured' THEN 1 ELSE 0 END) / COUNT(*), 2) AS injury_rate_pct,
-    ROUND(100.0 * SUM(CASE WHEN p.person_injury='Killed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS killed_rate_pct
-FROM stg_persons p
-LEFT JOIN stg_vehicles v on CAST(p.vehicle_id AS INTEGER) = v.unique_id
-WHERE p.person_type='Occupant' and v.vehicle_type='Sedan'
-GROUP BY lap_belt_harness_status;
 
 
 -- Does wearing a helmet reduce injury/fatality rates for bicyclists?
@@ -305,14 +308,14 @@ SELECT
     COUNT(DISTINCT collision_id) as total_crashes,
     -- Count unique collisions with this factor where an injury occurred
     COUNT(DISTINCT CASE WHEN is_injury_collision THEN collision_id END) as injury_crashes,
-    -- Calculate the probability for a collision given a contributing factor
+    -- Calculate the probability for an injury given a contributing factor
     ROUND(
         100.0 * COUNT(DISTINCT CASE WHEN is_injury_collision THEN collision_id END) 
         / NULLIF(COUNT(DISTINCT collision_id), 0), 
     2) AS injury_probability_pct,
     -- Count unique collisions with this factor where a fatality occurred
     COUNT(DISTINCT CASE WHEN is_fatality_collision THEN collision_id END) as fatality_crashes,
-    -- Calculate the probability for a collision given a contributing factor
+    -- Calculate the probability for a fatality given a contributing factor
     ROUND(
         100.0 * COUNT(DISTINCT CASE WHEN is_fatality_collision THEN collision_id END) 
         / NULLIF(COUNT(DISTINCT collision_id), 0), 
@@ -332,14 +335,14 @@ SELECT
     COUNT(DISTINCT collision_id) as total_crashes,
     -- Count unique collisions with this factor where an injury occurred
     COUNT(DISTINCT CASE WHEN is_injury_collision THEN collision_id END) as injury_crashes,
-    -- Calculate the probability for a collision given a contributing factor
+    -- Calculate the probability for an injury given a contributing factor
     ROUND(
         100.0 * COUNT(DISTINCT CASE WHEN is_injury_collision THEN collision_id END) 
         / NULLIF(COUNT(DISTINCT collision_id), 0), 
     2) AS injury_probability_pct,
     -- Count unique collisions with this factor where a fatality occurred
     COUNT(DISTINCT CASE WHEN is_fatality_collision THEN collision_id END) as fatality_crashes,
-    -- Calculate the probability for a collision given a contributing factor
+    -- Calculate the probability for a fatality given a contributing factor
     ROUND(
         100.0 * COUNT(DISTINCT CASE WHEN is_fatality_collision THEN collision_id END) 
         / NULLIF(COUNT(DISTINCT collision_id), 0), 
