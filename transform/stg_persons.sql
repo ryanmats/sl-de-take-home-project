@@ -4,7 +4,6 @@
 -- This staging table is later referenced by reporting tables for analytics.
 -- ============================================================================
 
-
 DROP TABLE IF EXISTS stg_persons;
 
 CREATE TABLE stg_persons AS

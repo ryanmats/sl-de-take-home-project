@@ -4,7 +4,7 @@
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
--- 1. COLLISION SUMMARY - Basic aggregations for 2024
+-- 1. COLLISION SUMMARY - Basic top-level aggregations for 2024
 -- ----------------------------------------------------------------------------
 DROP TABLE IF EXISTS reporting_collision_summary;
 CREATE TABLE reporting_collision_summary AS
@@ -110,7 +110,7 @@ ORDER BY num_persons DESC;
 
 -- Note: Safety rates analysis could be extended more. For injuries/deaths per collision, we might want to
 -- also look at the vehicle types / models for the other vehicles involved in the accident and do more advanced
--- correlation analysis.
+-- correlation analysis. This could be a huge data science project.
 
 -- Vehicle Type
 DROP TABLE IF EXISTS reporting_collisions_by_vehicle_type;
@@ -203,9 +203,10 @@ LEFT JOIN stg_vehicles v on CAST(p.vehicle_id AS INTEGER) = v.unique_id
 WHERE p.person_type='Occupant' and v.vehicle_type='Sedan'
 GROUP BY lap_belt_harness_status;
 
--- Do collisions with injuries/deaths have more unknown values for safety equipment? Only look at sedans here.
+-- Do collisions with injuries/deaths have more unknown values for safety equipment?
 -- I wanted to look at this because there are a HUGE number of datapoints that have NULL or blank values for 
 -- safety equipment.
+-- I Only look at sedans here for simplicity.
 -- I believe there may be a selection bias effect at play here: more severe collisions that
 -- result in injuries/fatalities may result in more detailed notes about the accident including safety equipment.
 -- This may result in data suggesting (incorrectly) that safety equipment is not effective.
@@ -253,7 +254,6 @@ GROUP BY helmet_status;
 -- 7. Contributing Factors - What Causes Collisions?
 -- ----------------------------------------------------------------------------
 
-
 -- Create staging table with one row per collison per contributing factor. This allows us to properly examine
 -- situations where there were multiple contributing factors to a collision. Filter out Unspecified/Unknown factors.
 DROP TABLE IF EXISTS stg_contributing_factors;
@@ -282,8 +282,8 @@ WHERE factor IS NOT NULL
 ORDER BY collision_id;
 
 
--- How many collisions were caused (in part or in full) by certain categories of factors?
--- And which categories of factors are most likely to cause injuries and fatalities?
+-- How many collisions were caused (in part or in full) by certain *categories* of factors?
+-- And which *categories* of factors are most likely to cause injuries and fatalities?
 DROP TABLE IF EXISTS reporting_contributing_factors_categorized;
 CREATE TABLE reporting_contributing_factors_categorized AS
 SELECT 
@@ -351,5 +351,3 @@ FROM stg_contributing_factors
 GROUP BY 1
 HAVING COUNT(DISTINCT collision_id) > 50  -- Only look at common collision factors.
 ORDER BY injury_probability_pct DESC;
-
-

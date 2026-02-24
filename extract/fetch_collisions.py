@@ -27,9 +27,6 @@ def fetch_data(id, name, limit, path):
     resp.raise_for_status()
     df = pd.DataFrame(resp.json())
 
-    print("Printing dataframe: ")
-    print(df)
-
     # Save the DataFrame to a local CSV file
     df.to_csv(path)
 

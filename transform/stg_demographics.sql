@@ -1,4 +1,4 @@
--- Create Demographic Staging Tables for NYC, so we can compare collision demographic data.
+-- Create Demographic Staging Tables for NYC, so we can compare collision demographic data to population-level data.
 -- Source: https://popfactfinder.planning.nyc.gov/explorer/cities/NYC?compareTo=1&source=acs-current
 
 -- ----------------------------------------------------------------------------
